@@ -316,9 +316,14 @@ installed `llm-guard-api` metadata now states the versions installed, so `pip ch
 reports the five packages. The overrides are not dropped for pins the manifest already states,
 because that changes the Dockerfile's install step.
 
-Alert #1 stays dismissed as it was on 2026-10-29; the manifest is now outside its range as well.
+Alert #1 reads the same manifest, which is now outside its range as well.
 
 Tests: the unit suite checks that every pin in `overrides.txt` is the pin `src/pyproject.toml` states.
+
+Result: with 025b693 on main, GitHub marked both alerts `fixed`, with no dismissal reason: alert #2
+(GHSA-mf5v-w3w3-f6cg) at 2026-12-14T01:47:15Z and alert #1 (GHSA-xcq7-p3pf-p88h) at
+2026-12-14T01:47:14Z. Alert #2 was never dismissed.
+
 ## 2026-12-14: The docker E2E runs at delivery, and a docs-only push runs no test job (#22)
 
 The rule (Michael, 2026-12-04): checks scale with what changed. End-to-end tests and Docker image
