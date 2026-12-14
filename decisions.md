@@ -319,3 +319,42 @@ because that changes the Dockerfile's install step.
 Alert #1 stays dismissed as it was on 2026-10-29; the manifest is now outside its range as well.
 
 Tests: the unit suite checks that every pin in `overrides.txt` is the pin `src/pyproject.toml` states.
+## 2026-12-14: The docker E2E runs at delivery, and a docs-only push runs no test job (#22)
+
+The rule (Michael, 2026-12-04): checks scale with what changed. End-to-end tests and Docker image
+builds never run on a push or a merge, only at delivery or by hand, and a push that changes only
+`*.md` or `docs/**` runs none of the test jobs. Until now `test.yml` ran the unit suite and
+`tests/e2e/run.sh` on every push to staging and main and on pull requests: 23 runs, median 4.5 min.
+
+**Decided:**
+
+- `.github/workflows/e2e.yml` holds the E2E job as it was and starts from a published release or
+  `workflow_dispatch` only. This repository has cut no GitHub release so far: cpu.4 and cpu.5 were
+  built, pushed and signed by hand. So the E2E no longer runs unless someone starts it, and the
+  README's Building section now says to start it before an image is published:
+  `gh workflow run e2e.yml --ref <branch>`.
+- `.github/workflows/test.yml` keeps its triggers and gains a first job, `changes`, that always runs
+  and succeeds. It calls `.github/scripts/changes.sh <base> <head>`, which prints `tests=false` when
+  every path changed between the two commits is Markdown or under `docs/`, and `tests=true`
+  otherwise. The unit job runs only on `tests=true`. A workflow-level `paths-ignore` was not used:
+  it reports no check at all on a docs-only push, and hecaton waits on the check.
+- `*.md` is read as Markdown at any depth, not only at the root, so `src/README.md` is documentation
+  too.
+- When the range cannot be read, the tests run: a first push of a branch names an all-zero commit
+  before it, and a force push names one the clone does not hold. A file moved from code into `docs/`
+  counts under both names (`--no-renames`), so it still runs the tests.
+
+**Cost accepted:** `tests/unit/test_model_dockerfile.py` checks that `README.md` carries the same
+provenance hashes as `model/Dockerfile` and `model/LICENSE.model`. A push that edits only the README
+no longer runs it, so a wrong hash there shows on the next push that touches anything else.
+
+**Still to record on #22:** the median push time after the change, over the first 10 `test` runs a
+push starts once this is on staging, against the 4.5 min before. The reading, each run's time from
+created to last update:
+
+    gh run list -R peopleforrester/llm-guard-cpu-offline --workflow test.yml --event push \
+      --json createdAt,updatedAt,conclusion,headSha --limit 30
+
+Tests: `tests/unit/test_changes.py` runs the script against real git histories;
+`tests/unit/test_workflows.py` reads both workflows and fails if one that a push or pull request
+starts runs the E2E or docker, or if the E2E workflow gains another trigger.

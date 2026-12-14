@@ -90,6 +90,10 @@ docker build -t <registry>/llm-guard-model-zeroshot:<rev> model-zero-shot
 docker build --pull --no-cache -t <registry>/llm-guard:<tag> .
 ```
 
+CI runs the unit suite on a push. The full E2E, which builds the image and scans through it with no
+network, runs from a GitHub release or by hand, so start it on the commit an image is built from
+before publishing that image: `gh workflow run e2e.yml --ref <branch>`, or `tests/e2e/run.sh` locally.
+
 ## Signing
 
 Images are signed with **cosign 2.x**. cosign 3.x writes a signature format that Kyverno 1.19 reports

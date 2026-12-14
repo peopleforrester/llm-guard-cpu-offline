@@ -1,0 +1,31 @@
+# ABOUTME: The delivery tier: the full E2E, which builds the guard image and scans through it under
+# ABOUTME: --network none, on a hosted runner that has docker. Runs from a release or by hand only.
+name: e2e
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+# GitHub-hosted on purpose (#5): the E2E needs a docker daemon the fleet runner does not grant.
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, as of 2026-10-29
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0, as of 2026-10-29
+      # Ubuntu 24.04's AppArmor denies unprivileged user namespaces by default, and run.sh scans the
+      # venv install inside `unshare -rn`.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # The E2E holds a CPU torch venv and the guard image's build stages at once; the runner's
+      # preinstalled Android SDK, .NET and GHC are the space it needs.
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc && df -h /
+      # The E2E command AGENTS.md declares. tests/handoff reads public issues through the GitHub API;
+      # the job's own token keeps it clear of the anonymous rate limit the runner's address shares.
+      - run: tests/e2e/run.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
