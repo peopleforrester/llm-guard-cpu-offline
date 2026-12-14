@@ -38,11 +38,12 @@
 #
 # WHY THE SOURCE IS VENDORED
 #
-# src/ holds llm_guard_api at tag v0.3.16, copied verbatim from protectai/llm-guard, MIT, with its
-# LICENSE alongside as LICENSE.upstream. Protect AI archived that repository on 2026-07-08 after Palo
-# Alto Networks acquired them, so building from a clone of it is a dependency on somebody else's
-# archived repository staying reachable. 40 KB of Python removes that. See #414 for the same argument
-# applied to the model weights, which are now mirrored too.
+# src/ holds llm_guard_api at tag v0.3.16, copied from protectai/llm-guard, MIT, with its LICENSE
+# alongside as LICENSE.upstream. The copy is verbatim except the five OpenTelemetry pins in
+# src/pyproject.toml, which state what overrides.txt installs (#20). Protect AI archived that
+# repository on 2026-07-08 after Palo Alto Networks acquired them, so building from a clone of it is
+# a dependency on somebody else's archived repository staying reachable. 40 KB of Python removes
+# that. See #414 for the same argument applied to the model weights, which are now mirrored too.
 #
 # Build and push (from this repo's root):
 #   docker build --pull --no-cache -t ghcr.io/peopleforrester/watch-it-burn:llm-guard-0.3.16-cpu.5 .
@@ -97,8 +98,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu
 
 # Upstream's pins, except where overrides.txt replaces them (#13, #19): the OpenTelemetry set moves past
-# the tracestate and traceparent parsing fixes in opentelemetry-api 1.45.2 while src/pyproject.toml
-# stays as upstream wrote it.
+# the tracestate and traceparent parsing fixes in opentelemetry-api 1.45.2, and src/pyproject.toml
+# states the same five pins (#20).
 # The torch above already satisfies `torch>=2.4.0`, so this resolve leaves it in place.
 RUN uv pip install --no-cache --override overrides.txt ".[cpu]"
 

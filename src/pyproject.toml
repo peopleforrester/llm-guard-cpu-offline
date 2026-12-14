@@ -26,11 +26,13 @@ dependencies = [
     "uvicorn[standard]==0.34.2",
     "structlog>=24",
     "slowapi==0.1.9",
-    "opentelemetry-instrumentation-fastapi==0.54b1",
-    "opentelemetry-api==1.33.1",
-    "opentelemetry-sdk==1.33.1",
-    "opentelemetry-exporter-otlp-proto-http==1.33.1",
-    "opentelemetry-exporter-prometheus==0.54b1",
+    # The five pins below are this repository's, not upstream's 0.54b1 and 1.33.1: they state what
+    # overrides.txt installs, so the dependency graph reads the versions the image runs.
+    "opentelemetry-instrumentation-fastapi==0.66b2",
+    "opentelemetry-api==1.45.2",
+    "opentelemetry-sdk==1.45.2",
+    "opentelemetry-exporter-otlp-proto-http==1.45.2",
+    "opentelemetry-exporter-prometheus==0.66b2",
     "opentelemetry-sdk-extension-aws==2.1.0",
     "opentelemetry-propagator-aws-xray==1.0.2",
     "psutil>=5.9"

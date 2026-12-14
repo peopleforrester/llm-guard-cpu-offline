@@ -290,3 +290,32 @@ commit and the decision can each be found from the others:
 > The image installs opentelemetry-api 1.45.2 through overrides.txt (commit
 > ea3cad36ee152d424ace9140527d3c9db75b80a2); src/pyproject.toml keeps upstream's 1.33.1 pin by
 > design. See decisions.md, 2026-11-15 entry.
+
+Superseded by the 2026-12-14 entry below: the dismissal was never made.
+
+## 2026-12-14: Alert #2 closes by its fix: `src/pyproject.toml` states the pins `overrides.txt` installs (#20)
+
+The dismissal the 2026-11-17 entry decided cannot be made. Michael ruled on 2026-10-11 that Dependabot
+alerts are fixed and never dismissed, and hecaton refuses the dismissal for every run and counts one
+as a failed validation (hecaton's `docs/spec/01-executor.md`, "Dependency security alerts", and
+hecaton#931, which was written about this issue). Its rule names this case: where a file Dependabot
+does not read already installs the fixed version, the manifest the alert names carries it too. The
+same ruling keeps alerts away from Michael, so this was not asked as a question.
+
+**Decided:** the five OpenTelemetry pins in `src/pyproject.toml` move to what `overrides.txt`
+installs: opentelemetry-api, -sdk and -exporter-otlp-proto-http 1.45.2, -instrumentation-fastapi and
+-exporter-prometheus 0.66b2, under a comment in the file that says they are this repository's and
+not upstream's. GitHub closes alert #2 as fixed once the change is on main. This reverses the
+alternative the 2026-10-29 entry (#13) rejected, and the same handling applies to any later alert on
+an overridden pin. The README and the Dockerfile now say `src/` is verbatim except those five pins.
+
+`overrides.txt` and `uv pip install --override` stay. The install is unchanged:
+`uv pip compile --extra cpu` of `src/pyproject.toml` on Python 3.12 gives the same 152 pins with
+the overrides, without them, and from the manifest as it was before this change with them. The
+installed `llm-guard-api` metadata now states the versions installed, so `pip check` no longer
+reports the five packages. The overrides are not dropped for pins the manifest already states,
+because that changes the Dockerfile's install step.
+
+Alert #1 stays dismissed as it was on 2026-10-29; the manifest is now outside its range as well.
+
+Tests: the unit suite checks that every pin in `overrides.txt` is the pin `src/pyproject.toml` states.

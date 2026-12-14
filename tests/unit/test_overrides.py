@@ -1,5 +1,5 @@
-# ABOUTME: Guards the packaging-owned overrides of the vendored pins: the OpenTelemetry set moves as one
-# ABOUTME: release past the tracestate fix, and the Dockerfile and the E2E install both apply it.
+# ABOUTME: Guards the OpenTelemetry pins: overrides.txt moves the set as one release past the parsing fixes,
+# ABOUTME: src/pyproject.toml states the same versions, and the Dockerfile and the E2E install apply them.
 import re
 import tomllib
 
@@ -22,7 +22,7 @@ def _overrides() -> dict[str, Requirement]:
     return {r.name: r for r in requirements}
 
 
-def _upstream() -> dict[str, Requirement]:
+def _manifest() -> dict[str, Requirement]:
     project = tomllib.loads((REPO_ROOT / "src" / "pyproject.toml").read_text())["project"]
     requirements = [Requirement(line) for line in project["dependencies"]]
     return {r.name: r for r in requirements}
@@ -34,11 +34,19 @@ def _pinned_version(requirement: Requirement) -> Version:
     return Version(specifier.version)
 
 
-def test_every_override_is_an_exact_pin_of_a_package_upstream_declares():
-    upstream = _upstream()
+def test_every_override_is_an_exact_pin_of_a_package_the_manifest_declares():
+    manifest = _manifest()
     for name, requirement in _overrides().items():
-        assert name in upstream, f"{name} is not a dependency of src/pyproject.toml"
+        assert name in manifest, f"{name} is not a dependency of src/pyproject.toml"
         _pinned_version(requirement)
+
+
+def test_the_manifest_dependabot_reads_states_every_override():
+    # GitHub's dependency graph reads src/pyproject.toml and never overrides.txt, so an alert on an
+    # overridden package closes only when the manifest states the version the image installs.
+    manifest = _manifest()
+    for name, requirement in _overrides().items():
+        assert _pinned_version(manifest[name]) == _pinned_version(requirement), name
 
 
 def test_opentelemetry_api_is_past_the_tracestate_fix():
@@ -49,13 +57,13 @@ def test_opentelemetry_api_is_past_the_traceparent_fix():
     assert _pinned_version(_overrides()["opentelemetry-api"]) >= TRACEPARENT_FIX
 
 
-def test_every_package_of_upstreams_opentelemetry_release_moves_together():
-    upstream, overrides = _upstream(), _overrides()
-    # Upstream pins the core packages and the contrib b-releases of one release, identified here by
-    # the api and the FastAPI instrumentation. Every package upstream pins to either moves.
+def test_every_package_of_the_manifests_opentelemetry_release_moves_together():
+    manifest, overrides = _manifest(), _overrides()
+    # The manifest pins the core packages and the contrib b-releases of one release, identified here by
+    # the api and the FastAPI instrumentation. Every package it pins to either moves.
     def pinned_with(package: str) -> set[str]:
-        version = _pinned_version(upstream[package])
-        return {name for name, r in upstream.items() if name.startswith("opentelemetry-") and _pinned_version(r) == version}
+        version = _pinned_version(manifest[package])
+        return {name for name, r in manifest.items() if name.startswith("opentelemetry-") and _pinned_version(r) == version}
 
     core = pinned_with("opentelemetry-api")
     contrib = pinned_with("opentelemetry-instrumentation-fastapi")

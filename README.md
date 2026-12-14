@@ -15,8 +15,9 @@ build with PromptInjection alone.
 ## What this is, and what it is not
 
 It is a **packaging**, not a fork. The API server under `src/` is LLM Guard's own `llm_guard_api` at
-tag v0.3.16, copied verbatim with its MIT license as `src/LICENSE.upstream`. The scanners are
-upstream's, unmodified. Nobody here is maintaining the library.
+tag v0.3.16, copied with its MIT license as `src/LICENSE.upstream`. The copy is verbatim except five
+OpenTelemetry pins in `src/pyproject.toml`, moved to the 1.45.2 release for two security fixes. The
+scanners are upstream's, unmodified. Nobody here is maintaining the library.
 
 That distinction matters because upstream is gone. Palo Alto Networks completed its acquisition of
 Protect AI on 2025-07-22, and the LLM Guard repository was archived on 2026-07-08. Its notice covers
@@ -57,8 +58,8 @@ bundle trivy rates critical, which is why the build below passes `--no-cache`.
 
 ```
 Dockerfile      the guard image: multi-stage, CPU torch, vendored API server
-src/            llm_guard_api v0.3.16, verbatim, MIT (LICENSE.upstream)
-overrides.txt   packaging-owned overrides of upstream's pins (OpenTelemetry, #13); src/ stays verbatim
+src/            llm_guard_api v0.3.16, MIT (LICENSE.upstream), verbatim except five OpenTelemetry pins
+overrides.txt   packaging-owned overrides of upstream's pins (OpenTelemetry, #13); src/pyproject.toml matches
 model/          the prompt-injection weights as a scratch image, with provenance
 model-zero-shot/ the BanTopics zero-shot weights as a scratch image, with provenance
 config/         the image's default scanners.yml: PromptInjection and BanTopics, from the baked-in models
