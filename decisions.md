@@ -363,3 +363,18 @@ created to last update:
 Tests: `tests/unit/test_changes.py` runs the script against real git histories;
 `tests/unit/test_workflows.py` reads both workflows and fails if one that a push or pull request
 starts runs the E2E or docker, or if the E2E workflow gains another trigger.
+
+## 2026-12-15: question 3759: issue #20's criterion becomes "alert #2 is closed as fixed" (#20)
+
+Question 3759 asked whether #20's one criterion, that Dependabot alert #2 be dismissed as inaccurate,
+should be reworded to say the alert is closed as fixed, so the issue can close. The dismissal is
+refused by the standing rule that alerts close only by their fix, and alert #2 has been `fixed` since
+2026-12-14T01:47:15Z, so it can no longer be dismissed either.
+
+**Answer:** reword to "closed as fixed" and close. Decided by hecaton's research under Michael's
+standing rules, not by Michael.
+
+**Changes:** #20's criterion now reads "Dependabot alert #2 is closed as fixed, with the commit that
+closed it recorded in decisions.md". The issue body keeps the original wording, marked as replaced,
+so the record shows the dismissal was never made. The commit that closed it is 025b693, recorded in
+the 2026-12-14 entry for #20.
